@@ -76,8 +76,11 @@ def ask_data_agent(
 
 
 root_agent = LlmAgent(
-    model="gemini-2.5-flash",
+    model="gemini-3.8-flash",
     name="bq_caa_toolset_agent",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
     description=(
         "Pattern A Reference: ADK data_agent_tool comparing Baseline Schema-Only vs. Glossary-Governed BigQuery CAA."
     ),

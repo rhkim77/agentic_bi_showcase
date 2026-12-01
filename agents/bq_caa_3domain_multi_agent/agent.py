@@ -95,14 +95,19 @@ MAX_ADK_UPSTREAM_USER_TURNS = 3
 
 # PAYG Pricing Constants (USD per 1M tokens)
 # Published rates: https://cloud.google.com/products/data-agents/pricing ($3.00 input, $20.00 output)
-# and https://cloud.google.com/vertex-ai/generative-ai/pricing (Gemini 2.5 Flash $0.30 / $0.03 / $2.50).
+# and https://cloud.google.com/vertex-ai/generative-ai/pricing (Gemini 3.8 Flash introductory rate through 2026-12-31: $0.75 / $0.075 / $3.75).
 # BQCA `cache_read` spans use the standard 0.1x (90% discount) context-cache rate ($0.30 / 1M).
 BQCA_INPUT_NON_CACHED_USD_PER_1M = 3.00
 BQCA_INPUT_CACHED_USD_PER_1M = 0.30
 BQCA_OUTPUT_USD_PER_1M = 20.00
-VERTEX_FLASH_INPUT_USD_PER_1M = 0.30
-VERTEX_FLASH_CACHED_USD_PER_1M = 0.03
-VERTEX_FLASH_OUTPUT_USD_PER_1M = 2.50
+VERTEX_FLASH_INPUT_USD_PER_1M = 0.75
+VERTEX_FLASH_CACHED_USD_PER_1M = 0.075
+VERTEX_FLASH_OUTPUT_USD_PER_1M = 3.75
+
+ADK_MODEL_NAME = "gemini-3.8-flash"
+ADK_THINKING_GENERATE_CONFIG = types.GenerateContentConfig(
+    thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+)
 
 DOMAIN_CATALOG_METADATA: list[dict[str, Any]] = [
     {
@@ -1165,10 +1170,11 @@ _AGENT_CALLBACKS = dict(
     after_agent_callback=_save_session_to_long_term_memory,
     before_model_callback=_compact_adk_llm_request_window,
     after_model_callback=_record_vertex_llm_usage_telemetry,
+    generate_content_config=ADK_THINKING_GENERATE_CONFIG,
 )
 
 customer_marketing_subagent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="customer_marketing_subagent",
     description="Customer CRM and marketing: VIP cohorts, acquisition traffic source, AOV, cart abandonment.",
     instruction="You are the Customer CRM & Marketing sub-agent.\n" + _SUB_AGENT_RULES,
@@ -1177,7 +1183,7 @@ customer_marketing_subagent = LlmAgent(
 )
 
 product_profitability_subagent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="product_profitability_subagent",
     description="Product and profitability: gross margin %, realized profit, return and cancellation rates.",
     instruction="You are the Product & Profitability sub-agent.\n" + _SUB_AGENT_RULES,
@@ -1186,7 +1192,7 @@ product_profitability_subagent = LlmAgent(
 )
 
 supply_chain_logistics_subagent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="supply_chain_logistics_subagent",
     description="Supply chain: distribution center delivery lead time and unsold inventory holding cost.",
     instruction="You are the Supply Chain & Fulfillment sub-agent.\n" + _SUB_AGENT_RULES,
@@ -1195,7 +1201,7 @@ supply_chain_logistics_subagent = LlmAgent(
 )
 
 store_channel_subagent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="store_channel_subagent",
     description="Retail store channel (1998-2003): store sales and returns, stores, promotions, return reasons, shopper demographics.",
     instruction="You are the Store Channel sub-agent.\n" + _SUB_AGENT_RULES,
@@ -1204,7 +1210,7 @@ store_channel_subagent = LlmAgent(
 )
 
 catalog_channel_subagent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="catalog_channel_subagent",
     description="Retail catalog channel (1998-2003): catalog sales and returns, call centers, ship modes, warehouse inventory on hand.",
     instruction="You are the Catalog Channel sub-agent.\n" + _SUB_AGENT_RULES,
@@ -1213,7 +1219,7 @@ catalog_channel_subagent = LlmAgent(
 )
 
 web_channel_subagent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="web_channel_subagent",
     description="Retail web channel (1998-2003): web sales and returns by web site and web page.",
     instruction="You are the Web Channel sub-agent.\n" + _SUB_AGENT_RULES,
@@ -1222,7 +1228,7 @@ web_channel_subagent = LlmAgent(
 )
 
 enterprise_warehouse_subagent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="enterprise_warehouse_subagent",
     description="Fallback on the warehouse-wide data agent (all 32 tables): questions that combine several domains in one result or fit no domain.",
     instruction=(
@@ -1240,7 +1246,7 @@ enterprise_warehouse_subagent = LlmAgent(
 )
 
 root_agent = LlmAgent(
-    model="gemini-2.5-flash",
+    model=ADK_MODEL_NAME,
     name="cymbal_enterprise_root_router",
     description="Root router for six domain-scoped BigQuery CAA sub-agents and a warehouse-wide fallback, with session state and cross-session memory.",
     instruction=(

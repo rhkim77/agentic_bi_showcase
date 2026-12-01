@@ -6,7 +6,7 @@ os.environ.setdefault("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
 os.environ.setdefault("GOOGLE_API_USE_MTLS_ENDPOINT", "never")
 os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "TRUE")
 os.environ.setdefault("GOOGLE_GENAI_USE_ENTERPRISE", "TRUE")
-os.environ.setdefault("GOOGLE_CLOUD_LOCATION", "us-central1")
+os.environ.setdefault("GOOGLE_CLOUD_LOCATION", "global")
 
 if os.environ.get("GOOGLE_CLOUD_PROJECT") in (None, "", "your-gcp-project-id"):
   os.environ["GOOGLE_CLOUD_PROJECT"] = "ryan-sandbox-agent"

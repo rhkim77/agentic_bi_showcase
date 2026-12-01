@@ -2226,7 +2226,7 @@ HTML_EN = r"""<!DOCTYPE html>
               </div>
               <input type="range" id="rng-qpd" min="1000" max="50000" step="1000" value="10000" />
             </div>
-            <p style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Cost per turn = measured ADK tokens and measured BQCA tokens of the S4 session: BQCA published rates (<span class="mono">$3.00/1M</span> input, <span class="mono">$20.00/1M</span> output) with the standard 90% context-cache discount (<span class="mono">$0.30/1M</span>) applied to <span class="mono">cache_read</span> spans; <span class="mono">gemini-2.5-flash</span> published rates (<span class="mono">$0.30/1M</span> input, <span class="mono">$0.03/1M</span> cached input, <span class="mono">$2.50/1M</span> output). BigQuery query cost is not included. The yearly figure is a linear scaling of that average, not a forecast.</p>
+            <p style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Cost per turn = measured ADK tokens and measured BQCA tokens of the S4 session: BQCA published rates (<span class="mono">$3.00/1M</span> input, <span class="mono">$20.00/1M</span> output) with the standard 90% context-cache discount (<span class="mono">$0.30/1M</span>) applied to <span class="mono">cache_read</span> spans; <span class="mono">gemini-3.8-flash</span> introductory rates (<span class="mono">$0.75/1M</span> input, <span class="mono">$0.075/1M</span> cached input, <span class="mono">$3.75/1M</span> output through 2026-12-31). BigQuery query cost is not included. The yearly figure is a linear scaling of that average, not a forecast.</p>
           </div>
 
           <div class="tco-result-box">
@@ -2537,7 +2537,7 @@ HTML_KO = r"""<!DOCTYPE html>
               </div>
               <input type="range" id="rng-qpd" min="1000" max="50000" step="1000" value="10000" />
             </div>
-            <p style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Turn당 비용은 S4 Session에서 측정한 ADK Token과 BQCA Token으로 산출했습니다. BQCA 공시 단가(Input <span class="mono">$3.00/1M</span>, Output <span class="mono">$20.00/1M</span>)를 기준으로 Cloud Trace의 <span class="mono">cache_read</span> 구간에는 표준 90% Context Cache 할인율(<span class="mono">$0.30/1M</span>)을 적용했고, <span class="mono">gemini-2.5-flash</span> 공시 단가(Input <span class="mono">$0.30/1M</span>, Cached Input <span class="mono">$0.03/1M</span>, Output <span class="mono">$2.50/1M</span>)를 더했습니다. BigQuery Query 비용은 포함하지 않았습니다. 연간 값은 평균의 단순 환산이며 예측이 아닙니다.</p>
+            <p style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Turn당 비용은 S4 Session에서 측정한 ADK Token과 BQCA Token으로 산출했습니다. BQCA 공시 단가(Input <span class="mono">$3.00/1M</span>, Output <span class="mono">$20.00/1M</span>)를 기준으로 Cloud Trace의 <span class="mono">cache_read</span> 구간에는 표준 90% Context Cache 할인율(<span class="mono">$0.30/1M</span>)을 적용했고, <span class="mono">gemini-3.8-flash</span> 단가(Input <span class="mono">$0.75/1M</span>, Cached Input <span class="mono">$0.075/1M</span>, Output <span class="mono">$3.75/1M</span>, 2026-12-31까지 프로모션 기준)를 더했습니다. BigQuery Query 비용은 포함하지 않았습니다. 연간 값은 평균의 단순 환산이며 예측이 아닙니다.</p>
           </div>
 
           <div class="tco-result-box">

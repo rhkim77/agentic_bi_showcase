@@ -408,7 +408,7 @@ async def main() -> None:
         "environment": {
             "gcp_project": PROJECT_ID,
             "bigquery_dataset": f"{PROJECT_ID}.{DATASET_ID}",
-            "adk_model": "gemini-2.5-flash",
+            "adk_model": "gemini-3.8-flash",
             "adk_version": google.adk.__version__,
             "caa_endpoint": "geminidataanalytics.googleapis.com/v1",
             "asis_data_agent": BASELINE_CA_ID,

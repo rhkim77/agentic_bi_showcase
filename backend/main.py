@@ -131,7 +131,7 @@ async def api_version() -> dict[str, Any]:
     return {
         "repository": "https://github.com/rhkim77/agentic_bi_showcase",
         "version": "4.1.0",
-        "adk_model": "gemini-2.5-flash",
+        "adk_model": "gemini-3.8-flash",
         "caa_api": "geminidataanalytics.googleapis.com/v1",
         "execution_mode": "full_live_dual_run_sse",
     }

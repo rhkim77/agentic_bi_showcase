@@ -44,6 +44,8 @@ from google.adk.tools.tool_context import ToolContext
 from google.genai import types
 
 from agents.bq_caa_3domain_multi_agent.agent import (
+    ADK_MODEL_NAME,
+    ADK_THINKING_GENERATE_CONFIG,
     ADK_USAGE_COLLECTOR_VAR,
     BASELINE_CA_ID,
     BQCA_INPUT_CACHED_USD_PER_1M,
@@ -163,8 +165,9 @@ def _asis_usage_callback(callback_context: CallbackContext, llm_response: LlmRes
 def _build_asis_agent() -> LlmAgent:
     # A fresh model object per run: its HTTP client must belong to the thread's own event loop.
     return LlmAgent(
-        model=Gemini(model="gemini-2.5-flash"),
+        model=Gemini(model=ADK_MODEL_NAME),
         name=ASIS_APP_NAME,
+        generate_content_config=ADK_THINKING_GENERATE_CONFIG,
         instruction=(
             "You are a BI analytics assistant for Cymbal Global Commerce. Answer data questions with the "
             f"data agent tools. The organization's data agent is `{BASELINE_AGENT_RESOURCE}`, which covers "

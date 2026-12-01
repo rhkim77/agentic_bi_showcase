@@ -122,8 +122,11 @@ class ConversationalAnalyticsStreamingAgent(BaseAgent):
 
 ca_query_agent = ConversationalAnalyticsStreamingAgent(name="ca_query_agent")
 insight_synthesizer = LlmAgent(
-    model="gemini-2.5-flash",
+    model="gemini-3.8-flash",
     name="executive_insight_synthesizer",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
     instruction=(
         "Synthesize 2 concise executive action items from `{temp:data_result?}` and `{temp:generated_sql?}` "
         "without re-querying BigQuery."

@@ -89,7 +89,7 @@ gcloud run deploy "${SERVICE}" \
   --max-instances 5 \
   --timeout 600 \
   --session-affinity \
-  --set-env-vars "GOOGLE_CLOUD_PROJECT=${PROJECT},BQ_DATASET_ID=${DATASET_ID},GOOGLE_CLOUD_LOCATION=${REGION},GOOGLE_GENAI_USE_VERTEXAI=TRUE" \
+  --set-env-vars "GOOGLE_CLOUD_PROJECT=${PROJECT},BQ_DATASET_ID=${DATASET_ID},GOOGLE_CLOUD_LOCATION=global,GOOGLE_GENAI_USE_VERTEXAI=TRUE" \
   --quiet
 
 # Attempt public demo invoker policy if permitted by Org Policy (gracefully skipped under Argolis DRS)

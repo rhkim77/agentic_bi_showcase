@@ -106,7 +106,7 @@ resource "google_cloud_run_v2_service" "showcase" {
       }
       env {
         name  = "GOOGLE_CLOUD_LOCATION"
-        value = var.data_location
+        value = "global"
       }
       env {
         name  = "GOOGLE_GENAI_USE_VERTEXAI"
