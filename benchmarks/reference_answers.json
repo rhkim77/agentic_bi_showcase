@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-01T05:36:44Z",
+  "generated_at_utc": "2026-12-01T06:35:52Z",
   "references": [
     {
       "id": "vip_revenue_aov_by_source_30d",
@@ -7,7 +7,7 @@
         "en": "Reading used: a VIP is a customer whose lifetime spend is at least $500 or who has at least 5 orders (glossary definition). Count, revenue and AOV cover those customers' order items created in the last 30 days, grouped by the customer's traffic source.",
         "ko": "적용한 해석: VIP는 누적 구매액이 $500 이상이거나 주문이 5건 이상인 고객입니다(Glossary 정의). 고객 수, 매출, AOV는 이 고객들의 최근 30일 Order Item을 고객의 Traffic Source별로 집계했습니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:35Z",
+      "executed_at_utc": "2026-12-01T06:35:42Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -62,12 +62,58 @@
       ]
     },
     {
+      "id": "outerwear_brand_margin_and_profit",
+      "note": {
+        "en": "Reading used: Women / Outerwear & Coats order items with order_id >= 9900000, grouped by brand. Unit gross margin % uses (retail_price - cost) / retail_price; return & cancellation rate counts Returned or Cancelled items; realized gross profit sums (sale_price - cost) on non-returned, non-cancelled items.",
+        "ko": "적용한 해석: order_id >= 9900000 조건의 Women / Outerwear & Coats Order Item을 Brand별로 집계했습니다. Gross Margin %는 (retail_price - cost) / retail_price, 반품·취소율은 Returned/Cancelled 비율, 실현 이익은 반품·취소 제외 건의 (sale_price - cost) 합계입니다."
+      },
+      "executed_at_utc": "2026-12-01T06:35:43Z",
+      "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
+      "queries": [
+        {
+          "label": {
+            "en": "Women's Outerwear: margin %, return rate % and realized profit by brand",
+            "ko": "Women's Outerwear: Brand별 Margin %, 반품률 %, 실현 이익"
+          },
+          "sql": "SELECT p.brand,\n       ROUND(AVG(SAFE_DIVIDE(p.retail_price - p.cost, p.retail_price) * 100), 2) AS unit_gross_margin_pct,\n       ROUND(COUNTIF(oi.status IN ('Returned', 'Cancelled')) * 100.0 / NULLIF(COUNT(*), 0), 2) AS return_and_cancellation_rate_pct,\n       ROUND(SUM(IF(oi.status NOT IN ('Returned', 'Cancelled'), oi.sale_price - p.cost, 0)), 2) AS realized_gross_profit,\n       COUNT(*) AS order_items\nFROM `ryan-sandbox-agent.cymbal_enterprise_dw.order_items` AS oi\nJOIN `ryan-sandbox-agent.cymbal_enterprise_dw.products` AS p ON p.id = oi.product_id\nWHERE oi.order_id >= 9900000\n  AND p.department = 'Women' AND p.category = 'Outerwear & Coats'\nGROUP BY p.brand\nORDER BY p.brand",
+          "columns": [
+            "brand",
+            "unit_gross_margin_pct",
+            "return_and_cancellation_rate_pct",
+            "realized_gross_profit",
+            "order_items"
+          ],
+          "rows": [
+            [
+              "Nordic Luxe",
+              "56.41",
+              "50.0",
+              "7200.0",
+              "90"
+            ],
+            [
+              "TheLook Atelier",
+              "56.41",
+              "20.0",
+              "11520.0",
+              "90"
+            ]
+          ],
+          "total_rows": 2
+        }
+      ],
+      "questions": [
+        "for women's outerwear & coats (order_id >= 9900000), compare gross margin % (from product retail_price and cost), return and cancellation rate %, and realized gross profit by brand.",
+        "for women's outerwear & coats (order_id >= 9900000), compare gross margin %, return and cancellation rate %, and realized gross profit by brand."
+      ]
+    },
+    {
       "id": "vip_plus_cart_abandonment_14d",
       "note": {
         "en": "Assumes the previous turn was the default S1 question. Reading used here: all three S1 columns stay restricted to VIP customers (Search gross revenue ~$88.3K), joined with 14-day cart sessions and cart abandonment rate (%) from events by traffic source. Both pipelines often compute gross revenue and AOV across all customers in each channel (~$608.5K for Search) while keeping vip_customer_count VIP-only — an ambiguity in the follow-up wording rather than a join failure.",
         "ko": "직전 Turn이 S1 기본 질문이었다고 가정합니다. 이 기준 SQL은 S1의 세 Column을 모두 VIP 고객 한정(Search 매출 약 $88.3K)으로 유지한 뒤 events의 최근 14일 Cart Session 수와 이탈률을 결합했습니다. 반면 두 Pipeline은 후속 질문 해석 시 VIP 고객 수만 VIP로 두고 매출·AOV는 채널 전체 고객 기준(Search 약 $608.5K)으로 집계하는 경우가 많으며, 이는 후속 질문 표현의 모호성에 따른 해석 차이입니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:37Z",
+      "executed_at_utc": "2026-12-01T06:35:44Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -114,16 +160,16 @@
               "22",
               "10318.13",
               "234.5",
-              "3635",
-              "8.17"
+              "3627",
+              "8.08"
             ],
             [
               "Facebook",
               "14",
               "5132.22",
               "301.9",
-              "813",
-              "7.26"
+              "811",
+              "7.27"
             ]
           ],
           "total_rows": 5
@@ -139,7 +185,7 @@
         "en": "Assumes the previous turn was the default 30-day VIP S1 question. Reading used here: all metrics stay restricted to VIP customers over the last 30 days, ranked top 3 by VIP AOV descending, with VIP share defined as each channel's percentage of total 30-day VIP customers.",
         "ko": "직전 Turn이 S1 기본 30일 VIP 질문이었다고 가정합니다. 이 기준 SQL은 최근 30일 VIP 고객 한정 코호트를 유지한 채 VIP AOV 상위 3개 채널을 정렬하고, VIP Share는 전체 30일 VIP 고객 수 대비 채널 점유율(%)로 계산했습니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:38Z",
+      "executed_at_utc": "2026-12-01T06:35:45Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -191,7 +237,7 @@
         "en": "Reading used: no date or product filter. Lead time is the average whole days from shipped to delivered over all delivered order items, by the distribution center of the product. Holding cost is the summed cost of inventory rows that have no sold date.",
         "ko": "적용한 해석: 기간과 상품 조건 없이 전체 데이터를 대상으로 했습니다. Lead Time은 배송 완료된 모든 Order Item의 출고~배송 일수 평균이며 상품의 Distribution Center 기준입니다. Holding Cost는 판매일이 없는 Inventory 행의 원가 합계입니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:39Z",
+      "executed_at_utc": "2026-12-01T06:35:46Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -281,7 +327,7 @@
         "en": "Reading used: lead time over order items with order_id >= 9900000 for Women / Outerwear & Coats products. The question does not say whether the order_id filter also limits inventory, so holding cost is shown both ways: all Women's Outerwear inventory, and seeded inventory rows only.",
         "ko": "적용한 해석: Lead Time은 order_id >= 9900000이면서 Women / Outerwear & Coats 상품인 Order Item 기준입니다. order_id 조건이 Inventory에도 적용되는지 질문에 명시되지 않아 Holding Cost는 두 가지로 표시합니다: Women's Outerwear 전체 Inventory, 그리고 Seed 행만."
       },
-      "executed_at_utc": "2026-12-01T05:36:40Z",
+      "executed_at_utc": "2026-12-01T06:35:47Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -326,7 +372,7 @@
         "en": "Reading used: every registered user with no order created in the last 90 days (glossary definition), including users who never ordered, grouped by the user's traffic source.",
         "ko": "적용한 해석: 최근 90일 동안 생성된 주문이 없는 모든 등록 사용자(Glossary 정의)이며 주문 이력이 전혀 없는 사용자도 포함합니다. 사용자의 Traffic Source별로 집계했습니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:40Z",
+      "executed_at_utc": "2026-12-01T06:35:47Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -342,7 +388,7 @@
           "rows": [
             [
               "Search",
-              "59374"
+              "59382"
             ],
             [
               "Organic",
@@ -374,7 +420,7 @@
         "en": "Three queries, one per part of the question, each using the glossary formulas on rows with order_id >= 9900000. These give the figures only; the explanation of why profit is dropping is the agents' own synthesis and has no reference here.",
         "ko": "질문의 세 부분에 각각 대응하는 Query 3개이며, 모두 order_id >= 9900000 행에 Glossary 계산식을 적용했습니다. 여기서는 수치만 제공합니다. 이익이 왜 줄었는지에 대한 설명은 Agent가 직접 종합한 내용이라 기준 값이 없습니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:41Z",
+      "executed_at_utc": "2026-12-01T06:35:48Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -471,7 +517,7 @@
         "en": "Reading used: net sales is the sum of ss_ext_sales_price and net profit the sum of ss_net_profit (glossary), by the year of the sale date. Sales rows without a sale date are left out. The retail channel data is fixed (1998 to 2003), so these values do not change over time.",
         "ko": "적용한 해석: Net Sales는 ss_ext_sales_price 합계, Net Profit은 ss_net_profit 합계이며(Glossary) 판매일의 연도로 묶었습니다. 판매일이 없는 행은 제외했습니다. 소매 채널 데이터는 1998~2003년 고정값이라 시간이 지나도 바뀌지 않습니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:43Z",
+      "executed_at_utc": "2026-12-01T06:35:50Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -530,7 +576,7 @@
         "en": "Reading used: net profit of each channel (ss_net_profit, cs_net_profit, ws_net_profit) by the year of the sale date, one row per year. The three fact tables are aggregated separately and joined on the year. Answering this in one query needs tables of three domains, so the To-Be router sends it to the warehouse-wide data agent.",
         "ko": "적용한 해석: 채널별 Net Profit(ss_net_profit, cs_net_profit, ws_net_profit)을 판매일의 연도로 묶어 연도당 한 행으로 냈습니다. Fact Table 세 개를 각각 집계한 뒤 연도로 Join했습니다. 한 Query로 답하려면 세 Domain의 Table이 필요하므로 To-Be Router는 Warehouse 전체 Data Agent로 보냅니다."
       },
-      "executed_at_utc": "2026-12-01T05:36:43Z",
+      "executed_at_utc": "2026-12-01T06:35:50Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {

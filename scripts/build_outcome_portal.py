@@ -4253,7 +4253,7 @@ UI_EN = {
     "wbPresets": {
         "S1": [
             {"label": "Default: 30-Day VIP Revenue & AOV by Channel", "prompt": "Show VIP customer count, total gross revenue, and average order value (AOV) by acquisition traffic source over the last 30 days."},
-            {"label": "Product Margin: Outerwear Return Rate & Profit by Brand", "prompt": "For Women's Outerwear & Coats (order_id >= 9900000), compare gross margin %, return and cancellation rate %, and realized gross profit by brand."},
+            {"label": "Product Margin: Outerwear Return Rate & Profit by Brand", "prompt": "For Women's Outerwear & Coats (order_id >= 9900000), compare gross margin % (from product retail_price and cost), return and cancellation rate %, and realized gross profit by brand."},
             {"label": "Supply Chain: Delivery Lead Time & Unsold Inventory by DC", "prompt": "Compare average delivery lead time in days and unsold inventory holding cost ($) across distribution centers for recent orders (order_id >= 9900000)."},
             {"label": "Retail Store Channel: Net Sales & Net Profit by Year", "prompt": "For the retail store channel, show net sales and net profit by year."},
         ],
@@ -4430,7 +4430,7 @@ UI_KO = {
     "wbPresets": {
         "S1": [
             {"label": "기본 검증: 최근 30일 유입 경로별 VIP 고객수·매출·AOV", "prompt": "Show VIP customer count, total gross revenue, and average order value (AOV) by acquisition traffic source over the last 30 days."},
-            {"label": "상품 Margin 변형: 여성 아우터 Brand별 반품률 및 실현 이익 비교", "prompt": "For Women's Outerwear & Coats (order_id >= 9900000), compare gross margin %, return and cancellation rate %, and realized gross profit by brand."},
+            {"label": "상품 Margin 변형: 여성 아우터 Brand별 반품률 및 실현 이익 비교", "prompt": "For Women's Outerwear & Coats (order_id >= 9900000), compare gross margin % (from product retail_price and cost), return and cancellation rate %, and realized gross profit by brand."},
             {"label": "물류 DC 변형: 물류센터별 평균 배송 소요일 및 미판매 재고 원가", "prompt": "Compare average delivery lead time in days and unsold inventory holding cost ($) across distribution centers for recent orders (order_id >= 9900000)."},
             {"label": "Retail Store Channel: 연도별 Net Sales와 Net Profit", "prompt": "For the retail store channel, show net sales and net profit by year."},
         ],

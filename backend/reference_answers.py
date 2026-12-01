@@ -203,6 +203,18 @@ REFERENCES: list[dict[str, Any]] = [
         "queries": [{"label": {"en": "VIP customers by traffic source, last 30 days", "ko": "Traffic Source별 VIP 고객, 최근 30일"}, "sql": _SQL_VIP_BY_SOURCE}],
     },
     {
+        "id": "outerwear_brand_margin_and_profit",
+        "questions": [
+            "For Women's Outerwear & Coats (order_id >= 9900000), compare gross margin % (from product retail_price and cost), return and cancellation rate %, and realized gross profit by brand.",
+            "For Women's Outerwear & Coats (order_id >= 9900000), compare gross margin %, return and cancellation rate %, and realized gross profit by brand.",
+        ],
+        "note": {
+            "en": "Reading used: Women / Outerwear & Coats order items with order_id >= 9900000, grouped by brand. Unit gross margin % uses (retail_price - cost) / retail_price; return & cancellation rate counts Returned or Cancelled items; realized gross profit sums (sale_price - cost) on non-returned, non-cancelled items.",
+            "ko": "적용한 해석: order_id >= 9900000 조건의 Women / Outerwear & Coats Order Item을 Brand별로 집계했습니다. Gross Margin %는 (retail_price - cost) / retail_price, 반품·취소율은 Returned/Cancelled 비율, 실현 이익은 반품·취소 제외 건의 (sale_price - cost) 합계입니다.",
+        },
+        "queries": [{"label": {"en": "Women's Outerwear: margin %, return rate % and realized profit by brand", "ko": "Women's Outerwear: Brand별 Margin %, 반품률 %, 실현 이익"}, "sql": _SQL_FAN_BRAND}],
+    },
+    {
         "id": "vip_plus_cart_abandonment_14d",
         "questions": [
             "Keep those exact columns from the previous result and join our 14-day cart session count and cart abandonment rate (%) for each traffic_source.",
