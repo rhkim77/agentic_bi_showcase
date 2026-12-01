@@ -44,6 +44,16 @@ vip_30d AS (
 _SQL_VIP_BY_SOURCE = "WITH " + _VIP_BY_SOURCE + """
 SELECT * FROM vip_30d ORDER BY total_gross_revenue DESC"""
 
+_SQL_VIP_TOP3_AOV_SHARE = "WITH " + _VIP_BY_SOURCE + """
+SELECT traffic_source,
+       vip_customer_count,
+       total_gross_revenue,
+       average_order_value,
+       ROUND(vip_customer_count * 100.0 / SUM(vip_customer_count) OVER (), 2) AS vip_customer_share_pct
+FROM vip_30d
+ORDER BY average_order_value DESC
+LIMIT 3"""
+
 _SQL_VIP_PLUS_CART = "WITH " + _VIP_BY_SOURCE + """,
 sessions AS (
   SELECT session_id, traffic_source,
@@ -202,6 +212,17 @@ REFERENCES: list[dict[str, Any]] = [
             "ko": "직전 Turn이 S1 기본 질문이었다고 가정합니다. 이 기준 SQL은 S1의 세 Column을 모두 VIP 고객 한정(Search 매출 약 $88.3K)으로 유지한 뒤 events의 최근 14일 Cart Session 수와 이탈률을 결합했습니다. 반면 두 Pipeline은 후속 질문 해석 시 VIP 고객 수만 VIP로 두고 매출·AOV는 채널 전체 고객 기준(Search 약 $608.5K)으로 집계하는 경우가 많으며, 이는 후속 질문 표현의 모호성에 따른 해석 차이입니다.",
         },
         "queries": [{"label": {"en": "VIP columns plus 14-day cart sessions and abandonment", "ko": "VIP Column + 14일 Cart Session 및 이탈률"}, "sql": _SQL_VIP_PLUS_CART}],
+    },
+    {
+        "id": "vip_top3_channels_by_aov_and_share",
+        "questions": [
+            "From those exact acquisition channels in our previous 30-day VIP query, rank the top 3 channels by VIP AOV (VIP customers only) and show each channel's share of total 30-day VIP customers (%).",
+        ],
+        "note": {
+            "en": "Assumes the previous turn was the default 30-day VIP S1 question. Reading used here: all metrics stay restricted to VIP customers over the last 30 days, ranked top 3 by VIP AOV descending, with VIP share defined as each channel's percentage of total 30-day VIP customers.",
+            "ko": "직전 Turn이 S1 기본 30일 VIP 질문이었다고 가정합니다. 이 기준 SQL은 최근 30일 VIP 고객 한정 코호트를 유지한 채 VIP AOV 상위 3개 채널을 정렬하고, VIP Share는 전체 30일 VIP 고객 수 대비 채널 점유율(%)로 계산했습니다.",
+        },
+        "queries": [{"label": {"en": "Top 3 channels by VIP AOV and 30-day VIP share", "ko": "VIP AOV 상위 3개 채널 및 30일 VIP 점유율"}, "sql": _SQL_VIP_TOP3_AOV_SHARE}],
     },
     {
         "id": "dc_lead_time_unsold_all",

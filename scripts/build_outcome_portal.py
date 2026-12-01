@@ -4259,7 +4259,7 @@ UI_EN = {
         ],
         "S2": [
             {"label": "Default Follow-Up: Join 14-Day Cart Abandonment to Turn 1", "prompt": "Keep those exact columns from the previous result and join our 14-day cart session count and cart abandonment rate (%) for each traffic_source."},
-            {"label": "Follow-Up 2: Filter Previous Channels to Top 3 by AOV", "prompt": "From those exact acquisition channels in our previous query, rank the top 3 channels by average order value (AOV) and show their VIP share."},
+            {"label": "Follow-Up 2: Top 3 Channels by VIP AOV & VIP Share", "prompt": "From those exact acquisition channels in our previous 30-day VIP query, rank the top 3 channels by VIP AOV (VIP customers only) and show each channel's share of total 30-day VIP customers (%)."},
             {"label": "Follow-Up 3: Add 90-Day Dormant Customer Count", "prompt": "Using the same traffic_source breakdown from our previous result, add the count of dormant customers with zero orders in the last 90 days."},
         ],
         "S3": [
@@ -4436,7 +4436,7 @@ UI_KO = {
         ],
         "S2": [
             {"label": "기본 후속 질문: 직전 결과 유입 경로 유지 + 14일 장바구니 이탈률 결합", "prompt": "Keep those exact columns from the previous result and join our 14-day cart session count and cart abandonment rate (%) for each traffic_source."},
-            {"label": "후속 변형 2: 직전 조회 유입 경로 중 AOV 상위 3개 추출", "prompt": "From those exact acquisition channels in our previous query, rank the top 3 channels by average order value (AOV) and show their VIP share."},
+            {"label": "후속 변형 2: 직전 조회 채널 중 VIP AOV 상위 3개 및 VIP 점유율", "prompt": "From those exact acquisition channels in our previous 30-day VIP query, rank the top 3 channels by VIP AOV (VIP customers only) and show each channel's share of total 30-day VIP customers (%)."},
             {"label": "후속 변형 3: 동일 유입 경로 기준 90일 휴면 고객 수 추가 결합", "prompt": "Using the same traffic_source breakdown from our previous result, add the count of dormant customers with zero orders in the last 90 days."},
         ],
         "S3": [
