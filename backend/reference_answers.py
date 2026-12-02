@@ -137,12 +137,35 @@ ORDER BY dormant_customer_count DESC"""
 
 _SQL_FAN_VIP = "WITH " + _VIP + """
 SELECT COUNT(DISTINCT oi.order_id) AS vip_order_count,
-       COUNT(DISTINCT oi.user_id) AS vip_customer_count,
        ROUND(SUM(oi.sale_price), 2) AS gross_demand
 FROM `{T}.order_items` AS oi
 JOIN vip USING (user_id)
 WHERE oi.order_id >= 9900000
   AND oi.created_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)"""
+
+_SQL_FAN_DC_OUTERWEAR = """WITH lead AS (
+  SELECT p.distribution_center_id AS dc_id,
+         ROUND(AVG(TIMESTAMP_DIFF(oi.delivered_at, oi.shipped_at, DAY)), 2) AS avg_delivery_lead_time_days
+  FROM `{T}.order_items` AS oi
+  JOIN `{T}.products` AS p ON p.id = oi.product_id
+  WHERE oi.order_id >= 9900000
+    AND p.department = 'Women' AND p.category = 'Outerwear & Coats'
+    AND oi.shipped_at IS NOT NULL AND oi.delivered_at IS NOT NULL
+  GROUP BY dc_id
+),
+unsold AS (
+  SELECT product_distribution_center_id AS dc_id,
+         ROUND(SUM(IF(sold_at IS NULL, cost, 0)), 2) AS unsold_cost_all_womens_outerwear
+  FROM `{T}.inventory_items`
+  WHERE product_department = 'Women' AND product_category = 'Outerwear & Coats'
+  GROUP BY dc_id
+)
+SELECT dc.name AS distribution_center, l.avg_delivery_lead_time_days,
+       u.unsold_cost_all_womens_outerwear
+FROM `{T}.distribution_centers` AS dc
+JOIN lead AS l ON l.dc_id = dc.id
+LEFT JOIN unsold AS u ON u.dc_id = dc.id
+ORDER BY dc.id"""
 
 _SQL_FAN_BRAND = """SELECT p.brand,
        ROUND(AVG(SAFE_DIVIDE(p.retail_price - p.cost, p.retail_price) * 100), 2) AS unit_gross_margin_pct,
@@ -217,6 +240,7 @@ REFERENCES: list[dict[str, Any]] = [
     {
         "id": "vip_plus_cart_abandonment_14d",
         "questions": [
+            "Keep those exact 30-day VIP-only columns from the previous result (VIP customer count, VIP gross revenue, and VIP AOV, all restricted to VIP customers only) and join our 14-day cart session count and cart abandonment rate (%) for each traffic_source.",
             "Keep those exact columns from the previous result and join our 14-day cart session count and cart abandonment rate (%) for each traffic_source.",
         ],
         "note": {
@@ -272,17 +296,18 @@ REFERENCES: list[dict[str, Any]] = [
     {
         "id": "outerwear_profit_three_domains",
         "questions": [
+            "Why is Women's Outerwear & Coats realized profit dropping despite strong VIP sales? Run a parallel cross-domain analysis across: (1) all-category last 30-day VIP orders & gross demand where order_id >= 9900000 (without product category filter), (2) Women's 'Outerwear & Coats' unit margin %, return rate %, and realized profit by brand (order_id >= 9900000), and (3) recent Women's Outerwear average delivery lead time in days and unsold inventory holding cost across all Women's Outerwear by distribution center (order_id >= 9900000 for delivery lead time).",
             "Why is Women's Outerwear & Coats realized profit dropping despite strong VIP sales? Run a parallel cross-domain analysis across: (1) last 30-day VIP orders and gross demand where order_id >= 9900000, (2) Women's 'Outerwear & Coats' unit margin %, return rate %, and realized profit by brand (order_id >= 9900000), and (3) recent Women's Outerwear average delivery lead time in days and unsold holding cost by distribution center (order_id >= 9900000).",
             "Why is Women's Outerwear & Coats realized profit dropping despite strong VIP sales? Run a parallel cross-domain analysis across: (1) last 30-day VIP orders & gross demand where order_id >= 9900000, (2) Women's 'Outerwear & Coats' unit margin %, return rate %, and realized profit by brand (order_id >= 9900000), and (3) recent Women's Outerwear average delivery lead time in days and unsold holding cost by distribution center (order_id >= 9900000).",
         ],
         "note": {
-            "en": "Three queries, one per part of the question, each using the glossary formulas on rows with order_id >= 9900000. These give the figures only; the explanation of why profit is dropping is the agents' own synthesis and has no reference here.",
-            "ko": "질문의 세 부분에 각각 대응하는 Query 3개이며, 모두 order_id >= 9900000 행에 Glossary 계산식을 적용했습니다. 여기서는 수치만 제공합니다. 이익이 왜 줄었는지에 대한 설명은 Agent가 직접 종합한 내용이라 기준 값이 없습니다.",
+            "en": "Three queries, one per part of the question, each using the glossary formulas on rows with order_id >= 9900000. Part (1) covers all categories for 30-day VIP orders and gross demand; part (3) sums unsold cost across all Women's Outerwear inventory. These give the figures only; the explanation of why profit is dropping is the agents' own synthesis and has no reference here.",
+            "ko": "질문의 세 부분에 각각 대응하는 Query 3개이며, 모두 order_id >= 9900000 행에 Glossary 계산식을 적용했습니다. (1)은 상품 카테고리 제한 없는 전체 30일 VIP 주문·매출이며, (3)은 Women's Outerwear 전체 미판매 재고 원가 합계입니다. 여기서는 수치만 제공합니다.",
         },
         "queries": [
             {"label": {"en": "(1) VIP orders and gross demand, last 30 days", "ko": "(1) VIP 주문 및 Gross Demand, 최근 30일"}, "sql": _SQL_FAN_VIP},
             {"label": {"en": "(2) Margin, return rate and realized profit by brand", "ko": "(2) Brand별 Margin, 반품률, 실현 이익"}, "sql": _SQL_FAN_BRAND},
-            {"label": {"en": "(3) Lead time and unsold cost by distribution center", "ko": "(3) Distribution Center별 Lead Time 및 미판매 원가"}, "sql": _SQL_DC_OUTERWEAR_SEED},
+            {"label": {"en": "(3) Lead time and unsold cost by distribution center", "ko": "(3) Distribution Center별 Lead Time 및 미판매 원가"}, "sql": _SQL_FAN_DC_OUTERWEAR},
         ],
     },
     {

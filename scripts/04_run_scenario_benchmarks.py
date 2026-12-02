@@ -94,7 +94,7 @@ SCENARIOS: list[dict[str, Any]] = [
             "The Sub-Agent keeps the last 3 question and answer pairs per domain in ADK session state and sends them "
             "with the new question, so BQCA sees the earlier turn without a server-side conversation."
         ),
-        "prompt": "Keep those exact columns from the previous result and join our 14-day cart session count and cart abandonment rate (%) for each traffic_source.",
+        "prompt": "Keep those exact 30-day VIP-only columns from the previous result (VIP customer count, VIP gross revenue, and VIP AOV, all restricted to VIP customers only) and join our 14-day cart session count and cart abandonment rate (%) for each traffic_source.",
     },
     {
         "code": "S3",
@@ -114,9 +114,9 @@ SCENARIOS: list[dict[str, Any]] = [
         "prompt": "Now pivot to Supply Chain: compare average delivery lead time in days and unsold inventory holding cost ($) across all distribution centers.",
         "fanout_prompt": (
             "Why is Women's Outerwear & Coats realized profit dropping despite strong VIP sales? Run a parallel cross-domain analysis across: "
-            "(1) last 30-day VIP orders and gross demand where order_id >= 9900000, "
+            "(1) all-category last 30-day VIP orders & gross demand where order_id >= 9900000 (without product category filter), "
             "(2) Women's 'Outerwear & Coats' unit margin %, return rate %, and realized profit by brand (order_id >= 9900000), and "
-            "(3) recent Women's Outerwear average delivery lead time in days and unsold holding cost by distribution center (order_id >= 9900000)."
+            "(3) recent Women's Outerwear average delivery lead time in days and unsold inventory holding cost across all Women's Outerwear by distribution center (order_id >= 9900000 for delivery lead time)."
         ),
     },
     {
