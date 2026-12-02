@@ -289,25 +289,28 @@ ORDER BY dc.id"""
 
 _SQL_WEB_BY_SITE = """WITH sales AS (
   SELECT ws_web_site_sk AS site_sk,
-         ROUND(SUM(ws_ext_sales_price), 2) AS net_sales,
-         ROUND(SUM(ws_net_profit), 2) AS net_profit
+         SUM(ws_ext_sales_price) AS net_sales,
+         SUM(ws_net_profit) AS net_profit
   FROM `{T}.web_sales`
   GROUP BY site_sk
 ),
 rets AS (
   SELECT ws.ws_web_site_sk AS site_sk,
-         ROUND(SUM(wr.wr_return_amt), 2) AS return_amount
+         SUM(wr.wr_return_amt) AS return_amount
   FROM `{T}.web_returns` AS wr
   JOIN `{T}.web_sales` AS ws
     ON wr.wr_item_sk = ws.ws_item_sk AND wr.wr_order_number = ws.ws_order_number
   GROUP BY site_sk
 )
-SELECT w.web_name AS web_site_name, s.net_sales, s.net_profit,
-       COALESCE(r.return_amount, 0.0) AS return_amount
+SELECT w.web_name AS web_site_name,
+       ROUND(SUM(s.net_sales), 2) AS net_sales,
+       ROUND(SUM(s.net_profit), 2) AS net_profit,
+       ROUND(SUM(COALESCE(r.return_amount, 0.0)), 2) AS return_amount
 FROM `{T}.web_site` AS w
 JOIN sales AS s ON s.site_sk = w.web_site_sk
 LEFT JOIN rets AS r ON r.site_sk = w.web_site_sk
-ORDER BY s.net_sales DESC"""
+GROUP BY w.web_name
+ORDER BY net_sales DESC"""
 
 _SQL_VIP_REV_ONLY_30D = "WITH " + _VIP_BY_SOURCE + """
 SELECT traffic_source, vip_customer_count, total_gross_revenue

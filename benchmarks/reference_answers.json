@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-02T02:15:04Z",
+  "generated_at_utc": "2026-12-02T02:22:42Z",
   "references": [
     {
       "id": "vip_revenue_aov_by_source_30d",
@@ -7,7 +7,7 @@
         "en": "Reading used: a VIP is a customer whose lifetime spend is at least $500 or who has at least 5 orders (glossary definition). Count, revenue and AOV cover those customers' order items created in the last 30 days, grouped by the customer's traffic source.",
         "ko": "적용한 해석: VIP는 누적 구매액이 $500 이상이거나 주문이 5건 이상인 고객입니다(Glossary 정의). 고객 수, 매출, AOV는 이 고객들의 최근 30일 Order Item을 고객의 Traffic Source별로 집계했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:45Z",
+      "executed_at_utc": "2026-12-02T02:22:26Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -67,7 +67,7 @@
         "en": "Reading used: Women / Outerwear & Coats order items with order_id >= 9900000, grouped by brand. Unit gross margin % uses (retail_price - cost) / retail_price; return & cancellation rate counts Returned or Cancelled items; realized gross profit sums (sale_price - cost) on non-returned, non-cancelled items.",
         "ko": "적용한 해석: order_id >= 9900000 조건의 Women / Outerwear & Coats Order Item을 Brand별로 집계했습니다. Gross Margin %는 (retail_price - cost) / retail_price, 반품·취소율은 Returned/Cancelled 비율, 실현 이익은 반품·취소 제외 건의 (sale_price - cost) 합계입니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:46Z",
+      "executed_at_utc": "2026-12-02T02:22:27Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -113,7 +113,7 @@
         "en": "Assumes the previous turn was the default S1 question. Reading used here: all three S1 columns stay restricted to VIP customers (Search gross revenue ~$88.3K), joined with 14-day cart sessions and cart abandonment rate (%) from events by traffic source. Both pipelines often compute gross revenue and AOV across all customers in each channel (~$608.5K for Search) while keeping vip_customer_count VIP-only — an ambiguity in the follow-up wording rather than a join failure.",
         "ko": "직전 Turn이 S1 기본 질문이었다고 가정합니다. 이 기준 SQL은 S1의 세 Column을 모두 VIP 고객 한정(Search 매출 약 $88.3K)으로 유지한 뒤 events의 최근 14일 Cart Session 수와 이탈률을 결합했습니다. 반면 두 Pipeline은 후속 질문 해석 시 VIP 고객 수만 VIP로 두고 매출·AOV는 채널 전체 고객 기준(Search 약 $608.5K)으로 집계하는 경우가 많으며, 이는 후속 질문 표현의 모호성에 따른 해석 차이입니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:47Z",
+      "executed_at_utc": "2026-12-02T02:22:27Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -160,8 +160,8 @@
               "22",
               "9828.13",
               "234.0",
-              "3478",
-              "7.56"
+              "3475",
+              "7.57"
             ],
             [
               "Facebook",
@@ -186,7 +186,7 @@
         "en": "Assumes the previous turn was the default 30-day VIP S1 question. Reading used here: all metrics stay restricted to VIP customers over the last 30 days, ranked top 3 by VIP AOV descending, with VIP share defined as each channel's percentage of total 30-day VIP customers.",
         "ko": "직전 Turn이 S1 기본 30일 VIP 질문이었다고 가정합니다. 이 기준 SQL은 최근 30일 VIP 고객 한정 코호트를 유지한 채 VIP AOV 상위 3개 채널을 정렬하고, VIP Share는 전체 30일 VIP 고객 수 대비 채널 점유율(%)로 계산했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:48Z",
+      "executed_at_utc": "2026-12-02T02:22:28Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -238,7 +238,7 @@
         "en": "Reading used: no date or product filter. Lead time is the average whole days from shipped to delivered over all delivered order items, by the distribution center of the product. Holding cost is the summed cost of inventory rows that have no sold date.",
         "ko": "적용한 해석: 기간과 상품 조건 없이 전체 데이터를 대상으로 했습니다. Lead Time은 배송 완료된 모든 Order Item의 출고~배송 일수 평균이며 상품의 Distribution Center 기준입니다. Holding Cost는 판매일이 없는 Inventory 행의 원가 합계입니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:49Z",
+      "executed_at_utc": "2026-12-02T02:22:29Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -328,7 +328,7 @@
         "en": "Reading used: lead time over order items with order_id >= 9900000 for Women / Outerwear & Coats products. The question does not say whether the order_id filter also limits inventory, so holding cost is shown both ways: all Women's Outerwear inventory, and seeded inventory rows only.",
         "ko": "적용한 해석: Lead Time은 order_id >= 9900000이면서 Women / Outerwear & Coats 상품인 Order Item 기준입니다. order_id 조건이 Inventory에도 적용되는지 질문에 명시되지 않아 Holding Cost는 두 가지로 표시합니다: Women's Outerwear 전체 Inventory, 그리고 Seed 행만."
       },
-      "executed_at_utc": "2026-12-02T02:14:50Z",
+      "executed_at_utc": "2026-12-02T02:22:30Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -373,7 +373,7 @@
         "en": "Reading used: every registered user with no order created in the last 90 days (glossary definition), including users who never ordered, grouped by the user's traffic source.",
         "ko": "적용한 해석: 최근 90일 동안 생성된 주문이 없는 모든 등록 사용자(Glossary 정의)이며 주문 이력이 전혀 없는 사용자도 포함합니다. 사용자의 Traffic Source별로 집계했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:50Z",
+      "executed_at_utc": "2026-12-02T02:22:30Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -421,7 +421,7 @@
         "en": "Three queries, one per part of the question, each using the glossary formulas on rows with order_id >= 9900000. Part (1) covers all categories for 30-day VIP orders and gross demand; part (3) sums unsold cost across all Women's Outerwear inventory. These give the figures only; the explanation of why profit is dropping is the agents' own synthesis and has no reference here.",
         "ko": "질문의 세 부분에 각각 대응하는 Query 3개이며, 모두 order_id >= 9900000 행에 Glossary 계산식을 적용했습니다. (1)은 상품 카테고리 제한 없는 전체 30일 VIP 주문·매출이며, (3)은 Women's Outerwear 전체 미판매 재고 원가 합계입니다. 여기서는 수치만 제공합니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:51Z",
+      "executed_at_utc": "2026-12-02T02:22:31Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -511,7 +511,7 @@
         "en": "Reading used: net sales is the sum of ss_ext_sales_price and net profit the sum of ss_net_profit (glossary), by the year of the sale date. Sales rows without a sale date are left out. The retail channel data is fixed (1998 to 2003), so these values do not change over time.",
         "ko": "적용한 해석: Net Sales는 ss_ext_sales_price 합계, Net Profit은 ss_net_profit 합계이며(Glossary) 판매일의 연도로 묶었습니다. 판매일이 없는 행은 제외했습니다. 소매 채널 데이터는 1998~2003년 고정값이라 시간이 지나도 바뀌지 않습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:53Z",
+      "executed_at_utc": "2026-12-02T02:22:33Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -570,7 +570,7 @@
         "en": "Reading used: net profit of each channel (ss_net_profit, cs_net_profit, ws_net_profit) by the year of the sale date, one row per year. The three fact tables are aggregated separately and joined on the year. Answering this in one query needs tables of three domains, so the To-Be router sends it to the warehouse-wide data agent.",
         "ko": "적용한 해석: 채널별 Net Profit(ss_net_profit, cs_net_profit, ws_net_profit)을 판매일의 연도로 묶어 연도당 한 행으로 냈습니다. Fact Table 세 개를 각각 집계한 뒤 연도로 Join했습니다. 한 Query로 답하려면 세 Domain의 Table이 필요하므로 To-Be Router는 Warehouse 전체 Data Agent로 보냅니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:54Z",
+      "executed_at_utc": "2026-12-02T02:22:34Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -636,7 +636,7 @@
         "en": "Reading used: delivery lead time over order items with order_id >= 9900000, joined with total unsold inventory holding cost across each distribution center.",
         "ko": "적용한 해석: order_id >= 9900000 주문의 평균 배송 소요일과 해당 Distribution Center의 미판매 재고 원가 합계를 비교했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:55Z",
+      "executed_at_utc": "2026-12-02T02:22:35Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -675,7 +675,7 @@
         "en": "Reading used: catalog net sales (cs_ext_sales_price) and net profit (cs_net_profit) grouped by sale year (1998 to 2003).",
         "ko": "적용한 해석: Catalog 채널의 cs_ext_sales_price 합계와 cs_net_profit 합계를 판매 연도별로 집계했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:56Z",
+      "executed_at_utc": "2026-12-02T02:22:35Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -734,7 +734,7 @@
         "en": "Reading used: combines the 30-day VIP cohort metrics from S1 #1 with 90-day dormant registered user counts by traffic_source.",
         "ko": "적용한 해석: S1 #1의 최근 30일 VIP 코호트 지표와 최근 90일 무주문 휴면 고객 수를 traffic_source별로 결합했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:56Z",
+      "executed_at_utc": "2026-12-02T02:22:36Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -800,7 +800,7 @@
         "en": "Reading used: Women / Outerwear & Coats order items with order_id >= 9900000, comparing average retail_price, sale_price, and discount % by brand.",
         "ko": "적용한 해석: order_id >= 9900000 조건의 Women / Outerwear & Coats 주문에 대해 Brand별 평균 정가, 실판매가, 할인율(%)을 비교했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:57Z",
+      "executed_at_utc": "2026-12-02T02:22:36Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -842,7 +842,7 @@
         "en": "Reading used: aggregates store_sales (ss_ext_sales_price) by sold year and store_returns (sr_return_amt) by return year.",
         "ko": "적용한 해석: Store 채널의 연도별 Net Sales(ss_ext_sales_price)와 반품액(sr_return_amt)을 연도별로 결합했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:58Z",
+      "executed_at_utc": "2026-12-02T02:22:37Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -901,7 +901,7 @@
         "en": "Two parallel queries: (1) brand return & cancellation rate % on Women's Outerwear (order_id >= 9900000), and (2) delivery lead time in days by DC.",
         "ko": "병렬 실행 2개 쿼리: (1) Brand별 반품·취소율(%) 및 (2) Distribution Center별 평균 배송 소요일입니다."
       },
-      "executed_at_utc": "2026-12-02T02:14:59Z",
+      "executed_at_utc": "2026-12-02T02:22:38Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -959,7 +959,7 @@
         "en": "Reading used: aggregates web_sales (ws_ext_sales_price, ws_net_profit) and joined web_returns (wr_return_amt) by web_site.web_name.",
         "ko": "적용한 해석: web_site 이름별 Web Sales 매출·이익과 Web Returns 반품액을 집계했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:15:00Z",
+      "executed_at_utc": "2026-12-02T02:22:39Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -967,7 +967,7 @@
             "en": "Web channel sales, profit and returns by web site",
             "ko": "Web Site별 매출·이익·반품액"
           },
-          "sql": "WITH sales AS (\n  SELECT ws_web_site_sk AS site_sk,\n         ROUND(SUM(ws_ext_sales_price), 2) AS net_sales,\n         ROUND(SUM(ws_net_profit), 2) AS net_profit\n  FROM `ryan-sandbox-agent.cymbal_enterprise_dw.web_sales`\n  GROUP BY site_sk\n),\nrets AS (\n  SELECT ws.ws_web_site_sk AS site_sk,\n         ROUND(SUM(wr.wr_return_amt), 2) AS return_amount\n  FROM `ryan-sandbox-agent.cymbal_enterprise_dw.web_returns` AS wr\n  JOIN `ryan-sandbox-agent.cymbal_enterprise_dw.web_sales` AS ws\n    ON wr.wr_item_sk = ws.ws_item_sk AND wr.wr_order_number = ws.ws_order_number\n  GROUP BY site_sk\n)\nSELECT w.web_name AS web_site_name, s.net_sales, s.net_profit,\n       COALESCE(r.return_amount, 0.0) AS return_amount\nFROM `ryan-sandbox-agent.cymbal_enterprise_dw.web_site` AS w\nJOIN sales AS s ON s.site_sk = w.web_site_sk\nLEFT JOIN rets AS r ON r.site_sk = w.web_site_sk\nORDER BY s.net_sales DESC",
+          "sql": "WITH sales AS (\n  SELECT ws_web_site_sk AS site_sk,\n         SUM(ws_ext_sales_price) AS net_sales,\n         SUM(ws_net_profit) AS net_profit\n  FROM `ryan-sandbox-agent.cymbal_enterprise_dw.web_sales`\n  GROUP BY site_sk\n),\nrets AS (\n  SELECT ws.ws_web_site_sk AS site_sk,\n         SUM(wr.wr_return_amt) AS return_amount\n  FROM `ryan-sandbox-agent.cymbal_enterprise_dw.web_returns` AS wr\n  JOIN `ryan-sandbox-agent.cymbal_enterprise_dw.web_sales` AS ws\n    ON wr.wr_item_sk = ws.ws_item_sk AND wr.wr_order_number = ws.ws_order_number\n  GROUP BY site_sk\n)\nSELECT w.web_name AS web_site_name,\n       ROUND(SUM(s.net_sales), 2) AS net_sales,\n       ROUND(SUM(s.net_profit), 2) AS net_profit,\n       ROUND(SUM(COALESCE(r.return_amount, 0.0)), 2) AS return_amount\nFROM `ryan-sandbox-agent.cymbal_enterprise_dw.web_site` AS w\nJOIN sales AS s ON s.site_sk = w.web_site_sk\nLEFT JOIN rets AS r ON r.site_sk = w.web_site_sk\nGROUP BY w.web_name\nORDER BY net_sales DESC",
           "columns": [
             "web_site_name",
             "net_sales",
@@ -977,126 +977,36 @@
           "rows": [
             [
               "site_2",
-              "1.2416933577E8",
-              "-1.159317785E7",
-              "6022402.49"
-            ],
-            [
-              "site_1",
-              "1.2313917115E8",
-              "-1.307650743E7",
-              "5803162.2"
+              "3.6803560841E8",
+              "-3.588371429E7",
+              "1.77638876E7"
             ],
             [
               "site_3",
-              "1.2302502278E8",
-              "-1.199738984E7",
-              "5956729.03"
-            ],
-            [
-              "site_4",
-              "1.2251698121E8",
-              "-1.345788457E7",
-              "5883416.78"
+              "3.6768849391E8",
+              "-3.539600152E7",
+              "1.829876538E7"
             ],
             [
               "site_0",
-              "1.2247648872E8",
-              "-1.26006226E7",
-              "5903794.53"
-            ],
-            [
-              "site_0",
-              "7.347354648E7",
-              "-7588596.08",
-              "3686131.99"
+              "3.6731050791E8",
+              "-3.889274049E7",
+              "1.793122893E7"
             ],
             [
               "site_1",
-              "7.317230105E7",
-              "-7688394.67",
-              "3604470.36"
-            ],
-            [
-              "site_2",
-              "7.293126076E7",
-              "-7518259.0",
-              "3463826.77"
-            ],
-            [
-              "site_3",
-              "7.269057109E7",
-              "-7369840.24",
-              "3660386.58"
+              "3.6714511866E8",
+              "-3.852813337E7",
+              "1.780026574E7"
             ],
             [
               "site_4",
-              "7.177892902E7",
-              "-7336309.45",
-              "3684796.96"
-            ],
-            [
-              "site_0",
-              "5.003266668E7",
-              "-5307784.31",
-              "2221309.66"
-            ],
-            [
-              "site_3",
-              "5.002110627E7",
-              "-4264499.64",
-              "2536681.22"
-            ],
-            [
-              "site_2",
-              "4.919002628E7",
-              "-4948596.23",
-              "2573962.13"
-            ],
-            [
-              "site_3",
-              "4.91838894E7",
-              "-4698827.46",
-              "2475955.38"
-            ],
-            [
-              "site_2",
-              "4.915463335E7",
-              "-4876264.79",
-              "2308120.68"
-            ],
-            [
-              "site_4",
-              "4.912447124E7",
-              "-4991861.71",
-              "2373755.52"
-            ],
-            [
-              "site_1",
-              "4.905603151E7",
-              "-5534497.49",
-              "2478465.63"
-            ],
-            [
-              "site_1",
-              "4.899631084E7",
-              "-4900428.37",
-              "2503618.4"
-            ],
-            [
-              "site_4",
-              "4.854855892E7",
-              "-5159305.26",
-              "2258515.84"
-            ],
-            [
-              "site_1",
-              "4.849867448E7",
-              "-4864709.29",
-              "2172469.78"
+              "3.6434997957E8",
+              "-3.869656552E7",
+              "1.767919836E7"
             ]
           ],
-          "total_rows": 30
+          "total_rows": 5
         }
       ],
       "questions": [
@@ -1109,7 +1019,7 @@
         "en": "Reading used: VIP customer count and 30-day gross revenue by traffic_source (glossary VIP definition).",
         "ko": "적용한 해석: 최근 30일 traffic_source별 VIP 고객 수 및 총매출입니다."
       },
-      "executed_at_utc": "2026-12-02T02:15:01Z",
+      "executed_at_utc": "2026-12-02T02:22:39Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -1163,7 +1073,7 @@
         "en": "Reading used: return & cancellation rate % and realized gross profit for Nordic Luxe and TheLook Atelier where order_id >= 9900000.",
         "ko": "적용한 해석: order_id >= 9900000 조건에서 Nordic Luxe와 TheLook Atelier의 반품·취소율 및 실현 이익 비교입니다."
       },
-      "executed_at_utc": "2026-12-02T02:15:02Z",
+      "executed_at_utc": "2026-12-02T02:22:40Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -1202,7 +1112,7 @@
         "en": "Reading used: catalog_sales cs_net_profit grouped by call_center.cc_name and ship_mode.sm_type, ordered by net_profit DESC (top 20).",
         "ko": "적용한 해석: catalog_sales의 cs_net_profit을 Call Center 이름과 Ship Mode 유형별로 집계해 상위 20건을 표시했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:15:03Z",
+      "executed_at_utc": "2026-12-02T02:22:41Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
@@ -1321,7 +1231,7 @@
         "en": "Reading used: store_returns joined with reason on sr_reason_sk, ranked top 5 by summed sr_return_amt.",
         "ko": "적용한 해석: store_returns와 reason을 Join해 총 반품액(sr_return_amt) 상위 5개 반품 사유를 집계했습니다."
       },
-      "executed_at_utc": "2026-12-02T02:15:04Z",
+      "executed_at_utc": "2026-12-02T02:22:42Z",
       "dataset": "ryan-sandbox-agent.cymbal_enterprise_dw",
       "queries": [
         {
