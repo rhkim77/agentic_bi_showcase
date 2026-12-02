@@ -192,6 +192,156 @@ JOIN `{T}.date_dim` AS d ON ss.ss_sold_date_sk = d.d_date_sk
 GROUP BY year
 ORDER BY year"""
 
+_SQL_CATALOG_BY_YEAR = """SELECT d.d_year AS year,
+       ROUND(SUM(cs.cs_ext_sales_price), 2) AS net_sales,
+       ROUND(SUM(cs.cs_net_profit), 2) AS net_profit
+FROM `{T}.catalog_sales` AS cs
+JOIN `{T}.date_dim` AS d ON cs.cs_sold_date_sk = d.d_date_sk
+GROUP BY year
+ORDER BY year"""
+
+_SQL_DC_RECENT_ORDERS = """WITH lead AS (
+  SELECT p.distribution_center_id AS dc_id,
+         ROUND(AVG(TIMESTAMP_DIFF(oi.delivered_at, oi.shipped_at, DAY)), 2) AS avg_delivery_lead_time_days
+  FROM `{T}.order_items` AS oi
+  JOIN `{T}.products` AS p ON p.id = oi.product_id
+  WHERE oi.order_id >= 9900000
+    AND oi.shipped_at IS NOT NULL AND oi.delivered_at IS NOT NULL
+  GROUP BY dc_id
+),
+unsold AS (
+  SELECT product_distribution_center_id AS dc_id,
+         ROUND(SUM(IF(sold_at IS NULL, cost, 0)), 2) AS unsold_inventory_holding_cost
+  FROM `{T}.inventory_items`
+  GROUP BY dc_id
+)
+SELECT dc.name AS distribution_center, l.avg_delivery_lead_time_days,
+       u.unsold_inventory_holding_cost
+FROM `{T}.distribution_centers` AS dc
+JOIN lead AS l ON l.dc_id = dc.id
+LEFT JOIN unsold AS u ON u.dc_id = dc.id
+ORDER BY dc.id"""
+
+_SQL_VIP_PLUS_DORMANT_90D = "WITH " + _VIP_BY_SOURCE + """,
+dormant AS (
+  SELECT u.traffic_source, COUNT(*) AS dormant_customer_count
+  FROM `{T}.users` AS u
+  WHERE NOT EXISTS (
+    SELECT 1 FROM `{T}.orders` AS o
+    WHERE o.user_id = u.id
+      AND o.created_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 90 DAY)
+  )
+  GROUP BY u.traffic_source
+)
+SELECT v.traffic_source, v.vip_customer_count, v.total_gross_revenue, v.average_order_value,
+       d.dormant_customer_count
+FROM vip_30d AS v
+LEFT JOIN dormant AS d USING (traffic_source)
+ORDER BY v.total_gross_revenue DESC"""
+
+_SQL_OUTERWEAR_DISCOUNT = """SELECT p.brand,
+       ROUND(AVG(p.retail_price), 2) AS avg_retail_price,
+       ROUND(AVG(oi.sale_price), 2) AS avg_sale_price,
+       ROUND(AVG(SAFE_DIVIDE(p.retail_price - oi.sale_price, p.retail_price) * 100), 2) AS avg_discount_rate_pct
+FROM `{T}.order_items` AS oi
+JOIN `{T}.products` AS p ON p.id = oi.product_id
+WHERE oi.order_id >= 9900000
+  AND p.department = 'Women' AND p.category = 'Outerwear & Coats'
+GROUP BY p.brand
+ORDER BY p.brand"""
+
+_SQL_STORE_SALES_RETURNS_BY_YEAR = """WITH sales AS (
+  SELECT d.d_year AS year, ROUND(SUM(ss.ss_ext_sales_price), 2) AS net_sales
+  FROM `{T}.store_sales` AS ss
+  JOIN `{T}.date_dim` AS d ON ss.ss_sold_date_sk = d.d_date_sk
+  GROUP BY year
+),
+returns AS (
+  SELECT d.d_year AS year, ROUND(SUM(sr.sr_return_amt), 2) AS total_return_amt
+  FROM `{T}.store_returns` AS sr
+  JOIN `{T}.date_dim` AS d ON sr.sr_returned_date_sk = d.d_date_sk
+  GROUP BY year
+)
+SELECT s.year, s.net_sales, r.total_return_amt
+FROM sales AS s
+LEFT JOIN returns AS r USING (year)
+ORDER BY s.year"""
+
+_SQL_FAN_BRAND_RETURN = """SELECT p.brand,
+       ROUND(COUNTIF(oi.status IN ('Returned', 'Cancelled')) * 100.0 / NULLIF(COUNT(*), 0), 2) AS return_and_cancellation_rate_pct
+FROM `{T}.order_items` AS oi
+JOIN `{T}.products` AS p ON p.id = oi.product_id
+WHERE oi.order_id >= 9900000
+  AND p.department = 'Women' AND p.category = 'Outerwear & Coats'
+GROUP BY p.brand
+ORDER BY p.brand"""
+
+_SQL_FAN_DC_LEAD_ONLY = """SELECT dc.name AS distribution_center,
+       ROUND(AVG(TIMESTAMP_DIFF(oi.delivered_at, oi.shipped_at, DAY)), 2) AS avg_delivery_lead_time_days
+FROM `{T}.order_items` AS oi
+JOIN `{T}.products` AS p ON p.id = oi.product_id
+JOIN `{T}.distribution_centers` AS dc ON dc.id = p.distribution_center_id
+WHERE oi.order_id >= 9900000
+  AND p.department = 'Women' AND p.category = 'Outerwear & Coats'
+  AND oi.shipped_at IS NOT NULL AND oi.delivered_at IS NOT NULL
+GROUP BY dc.id, dc.name
+ORDER BY dc.id"""
+
+_SQL_WEB_BY_SITE = """WITH sales AS (
+  SELECT ws_web_site_sk AS site_sk,
+         ROUND(SUM(ws_ext_sales_price), 2) AS net_sales,
+         ROUND(SUM(ws_net_profit), 2) AS net_profit
+  FROM `{T}.web_sales`
+  GROUP BY site_sk
+),
+rets AS (
+  SELECT ws.ws_web_site_sk AS site_sk,
+         ROUND(SUM(wr.wr_return_amt), 2) AS return_amount
+  FROM `{T}.web_returns` AS wr
+  JOIN `{T}.web_sales` AS ws
+    ON wr.wr_item_sk = ws.ws_item_sk AND wr.wr_order_number = ws.ws_order_number
+  GROUP BY site_sk
+)
+SELECT w.web_name AS web_site_name, s.net_sales, s.net_profit,
+       COALESCE(r.return_amount, 0.0) AS return_amount
+FROM `{T}.web_site` AS w
+JOIN sales AS s ON s.site_sk = w.web_site_sk
+LEFT JOIN rets AS r ON r.site_sk = w.web_site_sk
+ORDER BY s.net_sales DESC"""
+
+_SQL_VIP_REV_ONLY_30D = "WITH " + _VIP_BY_SOURCE + """
+SELECT traffic_source, vip_customer_count, total_gross_revenue
+FROM vip_30d
+ORDER BY total_gross_revenue DESC"""
+
+_SQL_BRAND_RETURN_PROFIT = """SELECT p.brand,
+       ROUND(COUNTIF(oi.status IN ('Returned', 'Cancelled')) * 100.0 / NULLIF(COUNT(*), 0), 2) AS return_and_cancellation_rate_pct,
+       ROUND(SUM(IF(oi.status NOT IN ('Returned', 'Cancelled'), oi.sale_price - p.cost, 0)), 2) AS realized_gross_profit
+FROM `{T}.order_items` AS oi
+JOIN `{T}.products` AS p ON p.id = oi.product_id
+WHERE oi.order_id >= 9900000
+  AND p.brand IN ('Nordic Luxe', 'TheLook Atelier')
+GROUP BY p.brand
+ORDER BY p.brand"""
+
+_SQL_CATALOG_CALL_CENTER_SHIP = """SELECT cc.cc_name, sm.sm_type,
+       ROUND(SUM(cs.cs_net_profit), 2) AS net_profit
+FROM `{T}.catalog_sales` AS cs
+JOIN `{T}.call_center` AS cc ON cs.cs_call_center_sk = cc.cc_call_center_sk
+JOIN `{T}.ship_mode` AS sm ON cs.cs_ship_mode_sk = sm.sm_ship_mode_sk
+GROUP BY cc.cc_name, sm.sm_type
+ORDER BY net_profit DESC
+LIMIT 20"""
+
+_SQL_STORE_TOP5_REASONS = """SELECT r.r_reason_desc,
+       ROUND(SUM(sr.sr_return_amt), 2) AS total_return_amt,
+       COUNT(*) AS return_item_count
+FROM `{T}.store_returns` AS sr
+JOIN `{T}.reason` AS r ON sr.sr_reason_sk = r.r_reason_sk
+GROUP BY r.r_reason_desc
+ORDER BY total_return_amt DESC
+LIMIT 5"""
+
 _SQL_CHANNELS_BY_YEAR = """WITH store AS (
   SELECT d.d_year AS year, SUM(ss.ss_net_profit) AS net_profit
   FROM `{T}.store_sales` AS ss JOIN `{T}.date_dim` AS d ON ss.ss_sold_date_sk = d.d_date_sk
@@ -327,6 +477,108 @@ REFERENCES: list[dict[str, Any]] = [
             "ko": "적용한 해석: 채널별 Net Profit(ss_net_profit, cs_net_profit, ws_net_profit)을 판매일의 연도로 묶어 연도당 한 행으로 냈습니다. Fact Table 세 개를 각각 집계한 뒤 연도로 Join했습니다. 한 Query로 답하려면 세 Domain의 Table이 필요하므로 To-Be Router는 Warehouse 전체 Data Agent로 보냅니다.",
         },
         "queries": [{"label": {"en": "Net profit by year: store, catalog and web", "ko": "연도별 Net Profit: Store, Catalog, Web"}, "sql": _SQL_CHANNELS_BY_YEAR}],
+    },
+    {
+        "id": "dc_lead_time_unsold_recent_orders",
+        "questions": ["Compare average delivery lead time in days and unsold inventory holding cost ($) across distribution centers for recent orders (order_id >= 9900000)."],
+        "note": {
+            "en": "Reading used: delivery lead time over order items with order_id >= 9900000, joined with total unsold inventory holding cost across each distribution center.",
+            "ko": "적용한 해석: order_id >= 9900000 주문의 평균 배송 소요일과 해당 Distribution Center의 미판매 재고 원가 합계를 비교했습니다.",
+        },
+        "queries": [{"label": {"en": "Recent orders lead time and unsold inventory cost by DC", "ko": "최근 주문 DC별 배송 소요일 및 미판매 재고 원가"}, "sql": _SQL_DC_RECENT_ORDERS}],
+    },
+    {
+        "id": "catalog_net_sales_profit_by_year",
+        "questions": ["For the retail catalog channel, show net sales and net profit by year."],
+        "note": {
+            "en": "Reading used: catalog net sales (cs_ext_sales_price) and net profit (cs_net_profit) grouped by sale year (1998 to 2003).",
+            "ko": "적용한 해석: Catalog 채널의 cs_ext_sales_price 합계와 cs_net_profit 합계를 판매 연도별로 집계했습니다.",
+        },
+        "queries": [{"label": {"en": "Catalog channel net sales and net profit by year", "ko": "Catalog 채널 연도별 Net Sales와 Net Profit"}, "sql": _SQL_CATALOG_BY_YEAR}],
+    },
+    {
+        "id": "vip_plus_dormant_90d",
+        "questions": ["Using the same traffic_source breakdown from our previous 30-day VIP result, add the count of dormant customers with zero orders in the last 90 days."],
+        "note": {
+            "en": "Reading used: combines the 30-day VIP cohort metrics from S1 #1 with 90-day dormant registered user counts by traffic_source.",
+            "ko": "적용한 해석: S1 #1의 최근 30일 VIP 코호트 지표와 최근 90일 무주문 휴면 고객 수를 traffic_source별로 결합했습니다.",
+        },
+        "queries": [{"label": {"en": "30-day VIP metrics plus 90-day dormant customer count", "ko": "30일 VIP 지표 + 90일 휴면 고객 수"}, "sql": _SQL_VIP_PLUS_DORMANT_90D}],
+    },
+    {
+        "id": "outerwear_brand_discount_rate",
+        "questions": ["From those exact Women's Outerwear & Coats brands in our previous query (order_id >= 9900000), compare average unit retail_price, average actual sale_price, and average discount rate (%) by brand."],
+        "note": {
+            "en": "Reading used: Women / Outerwear & Coats order items with order_id >= 9900000, comparing average retail_price, sale_price, and discount % by brand.",
+            "ko": "적용한 해석: order_id >= 9900000 조건의 Women / Outerwear & Coats 주문에 대해 Brand별 평균 정가, 실판매가, 할인율(%)을 비교했습니다.",
+        },
+        "queries": [{"label": {"en": "Women's Outerwear: avg retail vs sale price & discount %", "ko": "Women's Outerwear: Brand별 정가·실판매가·할인율"}, "sql": _SQL_OUTERWEAR_DISCOUNT}],
+    },
+    {
+        "id": "store_sales_and_returns_by_year",
+        "questions": ["For the retail store channel from our previous query, show net sales and total store return amount (sr_return_amt) by year."],
+        "note": {
+            "en": "Reading used: aggregates store_sales (ss_ext_sales_price) by sold year and store_returns (sr_return_amt) by return year.",
+            "ko": "적용한 해석: Store 채널의 연도별 Net Sales(ss_ext_sales_price)와 반품액(sr_return_amt)을 연도별로 결합했습니다.",
+        },
+        "queries": [{"label": {"en": "Store channel net sales and return amount by year", "ko": "Store 채널 연도별 Net Sales 및 반품액"}, "sql": _SQL_STORE_SALES_RETURNS_BY_YEAR}],
+    },
+    {
+        "id": "outerwear_2domain_brand_vs_dc",
+        "questions": ["Run a parallel cross-domain check comparing Women's Outerwear return rate % by brand (order_id >= 9900000) alongside average delivery lead time by distribution center (order_id >= 9900000)."],
+        "note": {
+            "en": "Two parallel queries: (1) brand return & cancellation rate % on Women's Outerwear (order_id >= 9900000), and (2) delivery lead time in days by DC.",
+            "ko": "병렬 실행 2개 쿼리: (1) Brand별 반품·취소율(%) 및 (2) Distribution Center별 평균 배송 소요일입니다.",
+        },
+        "queries": [
+            {"label": {"en": "(1) Brand return & cancellation rate %", "ko": "(1) Brand별 반품·취소율 (%)"}, "sql": _SQL_FAN_BRAND_RETURN},
+            {"label": {"en": "(2) Average delivery lead time by DC", "ko": "(2) Distribution Center별 평균 배송 소요일"}, "sql": _SQL_FAN_DC_LEAD_ONLY},
+        ],
+    },
+    {
+        "id": "web_channel_sales_profit_returns_by_site",
+        "questions": ["For the retail web channel, show net sales, net profit and return amount by web site name."],
+        "note": {
+            "en": "Reading used: aggregates web_sales (ws_ext_sales_price, ws_net_profit) and joined web_returns (wr_return_amt) by web_site.web_name.",
+            "ko": "적용한 해석: web_site 이름별 Web Sales 매출·이익과 Web Returns 반품액을 집계했습니다.",
+        },
+        "queries": [{"label": {"en": "Web channel sales, profit and returns by web site", "ko": "Web Site별 매출·이익·반품액"}, "sql": _SQL_WEB_BY_SITE}],
+    },
+    {
+        "id": "vip_revenue_orders_by_source_30d",
+        "questions": ["Show VIP customer count and total gross revenue by traffic_source over the last 30 days."],
+        "note": {
+            "en": "Reading used: VIP customer count and 30-day gross revenue by traffic_source (glossary VIP definition).",
+            "ko": "적용한 해석: 최근 30일 traffic_source별 VIP 고객 수 및 총매출입니다.",
+        },
+        "queries": [{"label": {"en": "30-day VIP customer count and gross revenue", "ko": "최근 30일 VIP 고객 수 및 총매출"}, "sql": _SQL_VIP_REV_ONLY_30D}],
+    },
+    {
+        "id": "outerwear_brand_return_vs_profit",
+        "questions": ["Compare return and cancellation rate % and realized gross profit ($) between Nordic Luxe and TheLook Atelier (order_id >= 9900000)."],
+        "note": {
+            "en": "Reading used: return & cancellation rate % and realized gross profit for Nordic Luxe and TheLook Atelier where order_id >= 9900000.",
+            "ko": "적용한 해석: order_id >= 9900000 조건에서 Nordic Luxe와 TheLook Atelier의 반품·취소율 및 실현 이익 비교입니다.",
+        },
+        "queries": [{"label": {"en": "Nordic Luxe vs TheLook Atelier return rate & profit", "ko": "Nordic Luxe vs TheLook Atelier 반품률·실현이익"}, "sql": _SQL_BRAND_RETURN_PROFIT}],
+    },
+    {
+        "id": "catalog_profit_by_call_center_ship_mode",
+        "questions": ["For the retail catalog channel, show net profit by call center name and ship mode type."],
+        "note": {
+            "en": "Reading used: catalog_sales cs_net_profit grouped by call_center.cc_name and ship_mode.sm_type, ordered by net_profit DESC (top 20).",
+            "ko": "적용한 해석: catalog_sales의 cs_net_profit을 Call Center 이름과 Ship Mode 유형별로 집계해 상위 20건을 표시했습니다.",
+        },
+        "queries": [{"label": {"en": "Catalog net profit by call center & ship mode", "ko": "Call Center·Ship Mode별 Catalog Net Profit"}, "sql": _SQL_CATALOG_CALL_CENTER_SHIP}],
+    },
+    {
+        "id": "store_top5_return_reasons",
+        "questions": ["For the retail store channel, rank the top 5 return reasons by total return amount (sr_return_amt) and return item count."],
+        "note": {
+            "en": "Reading used: store_returns joined with reason on sr_reason_sk, ranked top 5 by summed sr_return_amt.",
+            "ko": "적용한 해석: store_returns와 reason을 Join해 총 반품액(sr_return_amt) 상위 5개 반품 사유를 집계했습니다.",
+        },
+        "queries": [{"label": {"en": "Store top 5 return reasons by return amount", "ko": "Store 반품 사유 Top 5 (반품액·건수)"}, "sql": _SQL_STORE_TOP5_REASONS}],
     },
 ]
 
